@@ -1,0 +1,17 @@
+{
+  "name": "estimating-core",
+  "displayName": "Estimating Core",
+  "version": "0.1.100",
+  "description": "Project intake, estimate build/price/push, assemblies, imports, and workbooks over the BidSheet.ai MCP.",
+  "keywords": [
+    "construction",
+    "estimating",
+    "takeoff",
+    "bidding",
+    "bidmanager"
+  ],
+  "repository": "https://github.com/BrandonLewis/estimating-tools",
+  "author": {
+    "name": "Brandon Lewis"
+  }
+}
