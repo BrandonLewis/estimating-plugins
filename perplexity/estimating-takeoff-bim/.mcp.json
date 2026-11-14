@@ -2,11 +2,11 @@
   "mcpServers": {
     "bidmanager": {
       "type": "streamable-http",
-      "url": "https://www.bidsheet.ai/mcp/"
+      "url": "https://www.bidsheet.ai/mcp"
     },
     "conformed": {
       "type": "streamable-http",
-      "url": "https://conformed.ai/mcp/"
+      "url": "https://conformed.ai/mcp"
     }
   }
 }
