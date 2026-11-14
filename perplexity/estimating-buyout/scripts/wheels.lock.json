@@ -1,0 +1,14 @@
+{
+  "wheels": [
+    {
+      "filename": "bimforge-0.1.114-py3-none-any.whl",
+      "sha256": "9674543437b80a8cfeb831a963e7f956385cd60e01ab42c1c674cff79a4f7d35",
+      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.100/perplexity/estimating-buyout/dist/bimforge-0.1.114-py3-none-any.whl"
+    },
+    {
+      "filename": "estimating_tools-0.1.100-py3-none-any.whl",
+      "sha256": "0fb2b3e117c97ab7d1865b77a7b19b72883e7734972ea77d63c424723569a9f8",
+      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.100/perplexity/estimating-buyout/dist/estimating_tools-0.1.100-py3-none-any.whl"
+    }
+  ]
+}

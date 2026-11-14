@@ -248,6 +248,70 @@ def discover_wheels(plugin_root: str) -> dict:
     return found
 
 
+#: Text lock beside this script that names each wheel's public URL and sha256.
+#: Hosts that import a plugin as text only (Perplexity drops every binary, so
+#: `dist/*.whl` never arrives) ship this instead; `ensure` fetches from it only
+#: when no bundled wheel is found, and refuses a download whose hash differs.
+WHEEL_LOCK = "wheels.lock.json"
+FETCH_TIMEOUT = 120
+
+
+def wheel_cache() -> Path:
+    return runtime_home() / "wheels"
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _download(url: str, dest: Path) -> None:
+    import urllib.request
+    tmp = dest.with_name(dest.name + ".part")
+    with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT) as resp, open(tmp, "wb") as fh:
+        shutil.copyfileobj(resp, fh)
+    os.replace(tmp, dest)
+
+
+def fetch_locked_wheels(plugin_root: str) -> dict:
+    """`discover_wheels`-shaped result from `scripts/wheels.lock.json`, or {}.
+
+    Each wheel is downloaded once into `wheel_cache()` and verified against the
+    lock's sha256; a mismatch (or a failed download) skips that wheel rather
+    than installing something unpinned.
+    """
+    lock = Path(plugin_root) / "scripts" / WHEEL_LOCK
+    if not lock.is_file():
+        return {}
+    try:
+        entries = json.loads(lock.read_text(encoding="utf-8")).get("wheels", [])
+    except (OSError, ValueError):
+        return {}
+    found: dict = {}
+    cache = wheel_cache()
+    for e in entries:
+        name, url, sha = e.get("filename", ""), e.get("url", ""), e.get("sha256", "")
+        info = wheel_info(name)
+        if info is None or info[0] not in BASE_EXTRAS or not url.startswith("https://") or not sha:
+            continue
+        dest = cache / os.path.basename(name)
+        try:
+            if not (dest.is_file() and _sha256(dest) == sha):
+                cache.mkdir(parents=True, exist_ok=True)
+                _download(url, dest)
+            if _sha256(dest) != sha:
+                dest.unlink(missing_ok=True)
+                continue
+        except Exception:                    # offline, 404, ...: skip this wheel
+            continue
+        found[info[0]] = {"version": info[1], "path": str(dest.resolve())}
+    return found
+
+
 def platform_version(wheels: dict) -> str:
     """The version the runtime is named for: the highest across both wheels.
 
@@ -630,7 +694,7 @@ def ensure(plugin_root: str, label: str) -> str:
     Returns ONE line of agent-visible context. Never raises: every caller is a
     SessionStart hook that must exit 0.
     """
-    wheels = discover_wheels(plugin_root)
+    wheels = discover_wheels(plugin_root) or fetch_locked_wheels(plugin_root)
     if not wheels:
         return (f"{label}: no bundled wheels found near {plugin_root} — "
                 "reinstall the estimating-platform plugins (/plugin), then "
