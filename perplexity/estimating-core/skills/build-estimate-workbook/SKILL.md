@@ -134,6 +134,17 @@ hand-build the frame — scaffold it:
    skipped (pass `--force` to overwrite); show the report — it carries the
    official-vs-measured deltas and every unmatched row/item.
 
+   In the fieldbook pack each measured line also carries its **pay unit**
+   (the item's uom), count, width, model weight and **model qty** (the IFC
+   measure in that unit), so SF / SY / LF / LB / TON / EA items total in their
+   own unit on the item sheet. A **lump-sum** item's quantity is 1 however many
+   elements the model holds; its elements are listed on one line (or in a note
+   on a lump-sum recipe). An item **no takeoff measured** keeps its bid
+   schedule quantity as one count line, "Bid schedule quantity (no model
+   takeoff)", so its check passes; tell the user which items those are (the
+   report's last section) — their quantity is the agency's, not measured. A
+   takeoff applied later replaces that line.
+
    **One takeoff per structure model is fine: apply them in sequence.** When
    an item is measured in more than one model (rebar in the bridge and in the
    approach slabs), each apply keeps the lines the earlier takeoffs wrote and

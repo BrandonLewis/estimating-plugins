@@ -254,6 +254,10 @@ def discover_wheels(plugin_root: str) -> dict:
 #: when no bundled wheel is found, and refuses a download whose hash differs.
 WHEEL_LOCK = "wheels.lock.json"
 FETCH_TIMEOUT = 120
+#: A cached wheel (or a download's leftover temp file) the current lock does
+#: not name is deleted once it is this old: old enough that no session still
+#: installing from it, under an older plugin version, can be cut off mid-pip.
+WHEEL_CACHE_MAX_AGE = 24 * 3600
 
 
 def wheel_cache() -> Path:
@@ -270,11 +274,35 @@ def _sha256(path: Path) -> str:
 
 
 def _download(url: str, dest: Path) -> None:
+    """Download to a per-process temp file, then move it onto `dest`.
+
+    Both plugins' SessionStart hooks can fetch the same wheel at once; a shared
+    temp name would let one truncate or move the other's half-written file.
+    """
     import urllib.request
-    tmp = dest.with_name(dest.name + ".part")
-    with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT) as resp, open(tmp, "wb") as fh:
-        shutil.copyfileobj(resp, fh)
-    os.replace(tmp, dest)
+    tmp = dest.with_name("%s.%d.part" % (dest.name, os.getpid()))
+    try:
+        with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT) as resp, open(tmp, "wb") as fh:
+            shutil.copyfileobj(resp, fh)
+        os.replace(tmp, dest)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _prune_wheel_cache(cache: Path, keep: set) -> None:
+    """Delete cache files the lock does not name, once `WHEEL_CACHE_MAX_AGE` old."""
+    import time
+    cutoff = time.time() - WHEEL_CACHE_MAX_AGE
+    try:
+        children = list(cache.iterdir())
+    except OSError:
+        return
+    for child in children:
+        try:
+            if child.name not in keep and child.is_file() and child.stat().st_mtime < cutoff:
+                child.unlink()
+        except OSError:
+            continue
 
 
 def fetch_locked_wheels(plugin_root: str) -> dict:
@@ -288,13 +316,24 @@ def fetch_locked_wheels(plugin_root: str) -> dict:
     if not lock.is_file():
         return {}
     try:
-        entries = json.loads(lock.read_text(encoding="utf-8")).get("wheels", [])
+        data = json.loads(lock.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    # Valid JSON is not necessarily the lock's shape (see read_state): a lock we
+    # cannot use means no wheels, never an exception out of a SessionStart hook.
+    entries = data.get("wheels") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        return {}
     found: dict = {}
+    keep: set = set()
     cache = wheel_cache()
     for e in entries:
-        name, url, sha = e.get("filename", ""), e.get("url", ""), e.get("sha256", "")
+        if not isinstance(e, dict):
+            continue
+        name, url, sha = e.get("filename"), e.get("url"), e.get("sha256")
+        if not (isinstance(name, str) and isinstance(url, str) and isinstance(sha, str)):
+            continue
+        keep.add(os.path.basename(name))
         info = wheel_info(name)
         if info is None or info[0] not in BASE_EXTRAS or not url.startswith("https://") or not sha:
             continue
@@ -309,6 +348,7 @@ def fetch_locked_wheels(plugin_root: str) -> dict:
         except Exception:                    # offline, 404, ...: skip this wheel
             continue
         found[info[0]] = {"version": info[1], "path": str(dest.resolve())}
+    _prune_wheel_cache(cache, keep)
     return found
 
 

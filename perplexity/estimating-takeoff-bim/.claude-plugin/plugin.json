@@ -1,7 +1,7 @@
 {
   "name": "estimating-takeoff-bim",
   "displayName": "Takeoff & BIM",
-  "version": "0.1.100",
+  "version": "0.1.101",
   "description": "Plan measurement, quantity/earthwork/rebar takeoff, DXF/IFC authoring, sheets, and takeoff push to BidSheet.ai.",
   "keywords": [
     "construction",

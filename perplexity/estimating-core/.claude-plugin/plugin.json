@@ -1,7 +1,7 @@
 {
   "name": "estimating-core",
   "displayName": "Estimating Core",
-  "version": "0.1.100",
+  "version": "0.1.101",
   "description": "Project intake, estimate build/price/push, assemblies, imports, and workbooks over the BidSheet.ai MCP.",
   "keywords": [
     "construction",
