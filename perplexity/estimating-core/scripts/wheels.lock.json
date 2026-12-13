@@ -3,12 +3,12 @@
     {
       "filename": "bimforge-0.1.138-py3-none-any.whl",
       "sha256": "f167f672a8b40497951940d16b216e634becb3e9d16140be28a3dfa791121f8c",
-      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.103/perplexity/estimating-core/dist/bimforge-0.1.138-py3-none-any.whl"
+      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.104/perplexity/estimating-core/dist/bimforge-0.1.138-py3-none-any.whl"
     },
     {
-      "filename": "estimating_tools-0.1.103-py3-none-any.whl",
-      "sha256": "3d692440b1529f3007a6e6d689272faf97a39f270d2037b1844c89a7096124a8",
-      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.103/perplexity/estimating-core/dist/estimating_tools-0.1.103-py3-none-any.whl"
+      "filename": "estimating_tools-0.1.104-py3-none-any.whl",
+      "sha256": "44bdf3e56aa23fb8eca1d687f1d6d774a67016c2c1f70077403cb63fe9cec781",
+      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.104/perplexity/estimating-core/dist/estimating_tools-0.1.104-py3-none-any.whl"
     }
   ]
 }
