@@ -1,14 +1,14 @@
 {
   "wheels": [
     {
-      "filename": "bimforge-0.1.144-py3-none-any.whl",
-      "sha256": "8570281c5bb0a796837ebeea885805474bb86e8078a0bcb35a5d173e56c813af",
-      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.107/perplexity/estimating-takeoff-bim/dist/bimforge-0.1.144-py3-none-any.whl"
+      "filename": "bimforge-0.1.145-py3-none-any.whl",
+      "sha256": "62fed66fe32aa27716d7e98ef8cc2918aed44767b71a25c52f9667b97b967915",
+      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.108/perplexity/estimating-takeoff-bim/dist/bimforge-0.1.145-py3-none-any.whl"
     },
     {
-      "filename": "estimating_tools-0.1.107-py3-none-any.whl",
-      "sha256": "740e536e589488a11666e5ba063f6d83bcdfb1d4f353f697057cb3fada2fab53",
-      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.107/perplexity/estimating-takeoff-bim/dist/estimating_tools-0.1.107-py3-none-any.whl"
+      "filename": "estimating_tools-0.1.108-py3-none-any.whl",
+      "sha256": "0f9772f5b3e4ec578fa1732510c4e86968e7469f28d16ab11b137d66ff2fcc03",
+      "url": "https://raw.githubusercontent.com/BrandonLewis/estimating-plugins/v0.1.108/perplexity/estimating-takeoff-bim/dist/estimating_tools-0.1.108-py3-none-any.whl"
     }
   ]
 }
